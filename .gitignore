@@ -31,12 +31,11 @@ forecast_log.txt
 
 # Personal tooling, other people's data, and daily output (the forecast is published as the web page, not kept in git)
 tools/
-rasp_cache/*
-!rasp_cache/fetch_rasp_crop.py
-!rasp_cache/build_rasp_comparison.py
+rasp_cache/
 public/soaring_data/rasters/*
 !public/soaring_data/rasters/static_150m.webp
 public/soaring_data/archive/
 public/soaring_data/forecast_meta.json
 public/soaring_data/rasp_uk2_comparison.json
 public/soaring_data/metar_scorecard.json
+research/

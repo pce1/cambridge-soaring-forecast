@@ -180,7 +180,7 @@ def model_physics(
     t_levels = np.asarray(m["temperature"][ti], dtype=np.float64)
     rh_levels = np.asarray(m["relative_humidity"][ti], dtype=np.float64)
     z_levels = np.asarray(m["geopotential_height"][ti], dtype=np.float64)
-    levels = np.asarray(m["levels"], dtype=np.float64)
+    levels = np.asarray(m["pressure"][ti] if m.get("pressure") is not None else m["levels"], dtype=np.float64)
     heat_flux = np.asarray(h_up, dtype=np.float64)
 
     with np.errstate(all="ignore"):
@@ -303,6 +303,7 @@ def build_forecast(
     cache_dir: str | os.PathLike[str],
     *,
     fetch: Callable[..., dict[str, Any]] = nwp_fetch.fetch_model,
+    native_fetch: Callable[..., dict[str, Any] | None] | None = None,
     now_utc: datetime.datetime | None = None,
     pace_s: float = 31.0,
     log: Callable[[str], None] = print,
@@ -381,6 +382,17 @@ def build_forecast(
         if len(candidate_dates) == 5:
             break
 
+    # Optional: the Met Office model at its full 2 km detail and 50 height levels, for the hours it has.
+    # Hours it lacks (and any failure) fall back to the coarser download above.
+    native = None
+    if native_fetch is not None:
+        stamps = [f"{d}T{h[:2]}:00" for d in candidate_dates for h in hours]
+        try:
+            native = native_fetch(stamps, domain, Path(cache_dir) / "ukv", now_utc=now_utc, log=log)
+        except Exception as error:  # the forecast must still be produced without it
+            log(f"Met Office 2 km archive not used: {error!r}")
+    native_time_indices = {} if native is None else {str(v): i for i, v in enumerate(native["times"])}
+
     uk_time_indices = {str(value): index for index, value in enumerate(uk["times"])}
     icon_time_indices = {
         str(value): index for index, value in enumerate(icon["times"])
@@ -408,6 +420,7 @@ def build_forecast(
     written_dates: list[str] = []
     written_hours: dict[str, list[str]] = {}
     total_written = 0
+    native_hours = 0
 
     for date in candidate_dates:
         for hour in hours:
@@ -442,8 +455,18 @@ def build_forecast(
                 )
                 h_uk = np.where(h_icon > 0.0, h_icon * ratio, h_icon)
 
-                physics_uk = model_physics(uk, ti_uk, h_uk)
+                if stamp in native_time_indices:
+                    ti_native = native_time_indices[stamp]
+                    physics_uk = model_physics(native, ti_native, native["heat_flux_up"][ti_native])
+                    g_lats, g_lons = native["lats"], native["lons"]
+                    native_hours += 1
+                else:
+                    physics_uk = model_physics(uk, ti_uk, h_uk)
+                    g_lats, g_lons = grid_lats, grid_lons
                 physics_icon = model_physics(icon, ti_icon, h_icon)
+                if len(g_lats) != len(grid_lats):
+                    # bring the coarser model onto the finer grid before averaging
+                    physics_icon = {key: to_fine(value, grid_lats, grid_lons, g_lats, g_lons) for key, value in physics_icon.items()}
                 blend = {
                     key: _nanmean_axis0(
                         np.stack([physics_uk[key], physics_icon[key]], axis=0)
@@ -460,13 +483,13 @@ def build_forecast(
                 blend["spread_temperature"] = spread_temperature
                 blend["spread_wind"] = spread_wind
                 blend["w_conv"] = (
-                    -_coarse_divergence(blend["u_bl"], blend["v_bl"], grid_lats, grid_lons)
+                    -_coarse_divergence(blend["u_bl"], blend["v_bl"], g_lats, g_lons)
                     * 0.5 * np.maximum(blend["zi"], 300.0)
                 )
 
                 def fine(key: str) -> np.ndarray:
                     return to_fine(
-                        blend[key], grid_lats, grid_lons, fine_lats, fine_lons
+                        blend[key], g_lats, g_lons, fine_lats, fine_lons
                     )
 
                 h_f = fine("h")
@@ -574,12 +597,11 @@ def build_forecast(
                     method=4,
                 )
 
-            _, wind_direction = bp.speed_dir_from_uv(
-                blend["u_bl"], blend["v_bl"]
-            )
-            barb_speed_kt = np.hypot(
-                blend["u_bl"], blend["v_bl"]
-            ) * bp.MS_TO_KT
+            # wind arrows stay on the fixed 15 x 15 grid whatever grid the models came on
+            barb_u = to_fine(blend["u_bl"], g_lats, g_lons, grid_lats, grid_lons)
+            barb_v = to_fine(blend["v_bl"], g_lats, g_lons, grid_lats, grid_lons)
+            _, wind_direction = bp.speed_dir_from_uv(barb_u, barb_v)
+            barb_speed_kt = np.hypot(barb_u, barb_v) * bp.MS_TO_KT
             date_vectors = barb_grid["vectors"].setdefault(date, {})
             date_vectors[hour] = {
                 "spd": _json_list(np.round(barb_speed_kt, 1), 1),
@@ -714,6 +736,7 @@ def build_forecast(
     metadata: dict[str, Any] = {
         "generated_utc": generated_utc,
         "engine": "local-profile-v2",
+        "native_hours": native_hours,
         "models": ["ukmo_seamless", "icon_seamless"],
         "domain": domain,
         "dates": written_dates,
@@ -763,13 +786,20 @@ def main() -> None:
     parser.add_argument("--out", default="public/soaring_data")
     parser.add_argument("--cache", default="model/cache/nwp")
     parser.add_argument("--pace", type=float, default=31.0)
+    parser.add_argument("--no-native", action="store_true", help="skip the Met Office 2 km archive")
     arguments = parser.parse_args()
 
+    native_fetch = None
+    if not arguments.no_native:
+        from soaring_engine import ukv_native
+        native_fetch = ukv_native.fetch_ukv
     metadata = build_forecast(
         arguments.out,
         arguments.cache,
         pace_s=arguments.pace,
+        native_fetch=native_fetch,
     )
+    print(f"Met Office 2 km archive used for {metadata.get('native_hours', 0)} of the hours")
     if not metadata["sites"]:
         return
 

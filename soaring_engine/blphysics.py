@@ -55,10 +55,11 @@ def _broadcast_pressure(
     output_prefix: tuple[int, ...],
     length: int,
 ) -> np.ndarray:
-    """Validate and broadcast a one-dimensional pressure-level array."""
+    """Broadcast level pressures: one value per level (pressure levels), or a full
+    array with one pressure per column and level (height levels)."""
     pressure = np.asarray(p_lev_hpa, dtype=np.float64)
-    if pressure.ndim != 1 or pressure.shape[0] != length:
-        raise ValueError("p_lev_hpa must be one-dimensional with length L.")
+    if pressure.shape[-1:] != (length,):
+        raise ValueError("p_lev_hpa must have the level axis (length L) last.")
     return np.broadcast_to(pressure, output_prefix + (length,))
 
 

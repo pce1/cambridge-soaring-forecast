@@ -267,6 +267,7 @@ export default function SoaringViewer() {
 
   const { meta, rasp, metar, stations, sites, today } = data;
   const last = meta.dates.at(-1);
+  const hasRasp = Object.keys(rasp?.days ?? {}).length > 0;
   const expired = last < today;
   const now = place.near.timeline[day][hour];
   const series = meta.hours.map((h) => place.near.timeline[day][h]);
@@ -324,16 +325,16 @@ export default function SoaringViewer() {
             <label><input type="checkbox" checked={showSites} onChange={(e) => setShowSites(e.target.checked)} /> Sites</label>
             <label className="range">Colour strength<input type="range" min="0.3" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></label>
           </section>
-          <p className="note credits">Not checked against flights. Weather data: Met Office and DWD models via Open-Meteo. Land cover: ESA WorldCover. Terrain: Terrain Tiles on AWS.</p>
+          <p className="note credits">Not checked against flights. Weather data: Met Office (open-data archive) and DWD via Open-Meteo. Land cover: ESA WorldCover. Terrain: Terrain Tiles on AWS.</p>
         </nav>
 
         <div className="map">
           <div ref={mapDiv} className="leaflet-host" />
-          <div className="source seg" role="group" aria-label="Forecast shown">
+          {hasRasp && <div className="source seg" role="group" aria-label="Forecast shown">
             {[['ours', 'Our 150 m'], ['rasp', 'RASP 2 km'], ['diff', 'Difference']].map(([k, n]) => (
               <button key={k} className={mode === k ? 'on' : ''} disabled={k !== 'ours' && !raspGrid} title={k !== 'ours' && !raspGrid ? 'RASP has no data for this layer, day or hour' : ''} onClick={() => setSource(k)}>{n}</button>
             ))}
-          </div>
+          </div>}
           <div className="legend">
             <div><strong>{layer.name}</strong>{mode === 'rasp' && ', RASP'}{mode === 'diff' && ', ours minus RASP'} <span>{layer.unit}</span></div>
             <div className="bands">{drawn.colors.map((c) => <i key={c} style={{ background: c }} />)}</div>
@@ -361,7 +362,7 @@ export default function SoaringViewer() {
               <dl className="tiles">
                 {['wstar', 'hglider', 'cubase', 'blwind_kt'].map((k) => {
                   const rv = raspDay?.[hour]?.[LAYERS[k].rasp];
-                  return <div key={k}><dt>{LAYERS[k].name}</dt><dd>{fmt(LAYERS[k], Math.round(at(k)))} <small>{LAYERS[k].unit}{k === 'blwind_kt' && ` from ${String(Math.round(now.blwind_dir)).padStart(3, '0')}°`}</small></dd><small>{rv == null ? 'No RASP value' : `RASP ${fmt(LAYERS[k], Math.round(rv))}`}</small></div>;
+                  return <div key={k}><dt>{LAYERS[k].name}</dt><dd>{fmt(LAYERS[k], Math.round(at(k)))} <small>{LAYERS[k].unit}{k === 'blwind_kt' && ` from ${String(Math.round(now.blwind_dir)).padStart(3, '0')}°`}</small></dd>{hasRasp && <small>{rv == null ? 'No RASP value' : `RASP ${fmt(LAYERS[k], Math.round(rv))}`}</small>}</div>;
                 })}
               </dl>
               {place.picked && <p className="note">RASP values and the charts below are for {place.near.label}, the nearest site.</p>}
