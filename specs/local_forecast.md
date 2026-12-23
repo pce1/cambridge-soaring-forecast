@@ -134,6 +134,7 @@ drop the site if outside the grid. `timeline[date][HHMM]` =
  "sfcshf": round(sfcshf), "blwind_kt": round(.,1), "blwind_dir": int direction of (ubl_f, vbl_f) via bp.speed_dir_from_uv,
  "temp": round(temp_f,1), "dewpt": round(dewp_f,1), "bsratio": round(bsr,1), "confidence": round(conf),
  "stars": round(stars,1), "rain": round(rain_f,2),
+ "cloud_low", "cloud_mid", "cloud_high": whole % (blend of the two models' cloud_cover_low/mid/high), "cape": whole J/kg,
  "profile": {"t_sfc": temp, "td_sfc": dewpt, "t_950","z_950","t_850","z_850","t_700","z_700",
              "levels": [[pressure_hPa, height_m, temp_c, rh_pct], ...]}}
 ```

@@ -11,11 +11,11 @@ export const LAYER_GROUPS = [
 ];
 
 export const LAYERS = {
-  wstar: { name: 'Thermal strength', unit: 'ft/min', raster: 'A', ch: 0, min: 0, max: 500, rasp: 'wstar', colors: WARM, edges: [50, 100, 150, 200, 300, 400], diff: [-150, -75, -25, 25, 75, 150] },
-  hglider: { name: 'Usable height', unit: 'ft AMSL', raster: 'A', ch: 1, min: 0, max: 5000, rasp: 'hglider', colors: BLUE, edges: [500, 1000, 1500, 2000, 3000, 4000], diff: [-1000, -500, -200, 200, 500, 1000] },
-  cubase: { name: 'Cumulus cloudbase', unit: 'ft AMSL', raster: 'A', ch: 2, min: 0, max: 5500, rasp: 'zsfclcl', colors: BLUE, edges: [1000, 1500, 2000, 2500, 3000, 4000], diff: [-600, -300, -100, 100, 300, 600] },
+  wstar: { name: 'Thermal strength', unit: 'ft/min', raster: 'A', ch: 0, min: 0, max: 500, rasp: 'wstar', colors: WARM, edges: [50, 100, 200, 300, 400, 500], diff: [-150, -75, -25, 25, 75, 150] },
+  hglider: { name: 'Usable height', unit: 'ft AMSL', raster: 'A', ch: 1, min: 0, max: 5000, rasp: 'hglider', colors: BLUE, edges: [1000, 2000, 3000, 4000, 5000, 6000], diff: [-1000, -500, -200, 200, 500, 1000] },
+  cubase: { name: 'Cumulus cloudbase', unit: 'ft AMSL', raster: 'A', ch: 2, min: 0, max: 5500, rasp: 'zsfclcl', colors: BLUE, edges: [1000, 2000, 3000, 4000, 5000, 6000], diff: [-600, -300, -100, 100, 300, 600] },
   stars: { name: 'Task rating', unit: '0–5', raster: 'B', ch: 2, min: 0, max: 5, rasp: 'stars', digits: 1, colors: WARM, edges: [0.5, 1, 1.5, 2, 3, 4], diff: [-2, -1, -0.5, 0.5, 1, 2] },
-  sfcshf: { name: 'Ground heating', unit: 'W/m²', raster: 'B', ch: 1, min: 0, max: 250, rasp: 'sfcshf', colors: WARM, edges: [25, 50, 75, 100, 150, 200], diff: [-75, -40, -15, 15, 40, 75] },
+  sfcshf: { name: 'Ground heating', unit: 'W/m²', raster: 'B', ch: 1, min: 0, max: 250, rasp: 'sfcshf', colors: WARM, edges: [25, 50, 100, 150, 200, 300], diff: [-75, -40, -15, 15, 40, 75] },
   blwind_kt: { name: 'Wind in the thermal layer', unit: 'kt', raster: 'C', ch: 0, min: 0, max: 40, rasp: 'blwindspd', colors: BLUE, edges: [5, 10, 15, 20, 25, 30], diff: [-9, -6, -2, 2, 6, 9] },
   bsratio: { name: 'Thermals vs wind shear', unit: 'ratio', raster: 'C', ch: 1, min: 0, max: 15, digits: 1, colors: WARM, edges: [2, 4, 6, 8, 10, 12] },
   ridge_conv: { name: 'Ridge lift and convergence', unit: 'ft/min', raster: 'B', ch: 0, min: -200, max: 200, colors: DIVERGING, edges: [-100, -50, -20, 20, 50, 100] },

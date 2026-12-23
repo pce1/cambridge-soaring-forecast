@@ -238,6 +238,11 @@ def model_physics(
         "elev": elevation,
         "spd10": m["wind_speed_10m"][ti],
     }
+    # Cloud amounts (%) and CAPE for the site charts; absent in older downloads
+    missing = np.full(np.shape(elevation), np.nan)
+    for key, name in (("cloud_low", "cloud_cover_low"), ("cloud_mid", "cloud_cover_mid"),
+                      ("cloud_high", "cloud_cover_high"), ("cape", "cape")):
+        result[key] = m[name][ti] if name in m else missing
     return {key: np.asarray(value, dtype=np.float64) for key, value in result.items()}
 
 
@@ -534,6 +539,7 @@ def build_forecast(
                 )
                 temp_f = fine("t2") + 0.0065 * (fine("elev") - dem_m)
                 dewp_f = np.minimum(fine("td2"), temp_f)
+                extras_f = {key: fine(key) for key in ("cloud_low", "cloud_mid", "cloud_high", "cape")}
 
 
             fields = {
@@ -677,6 +683,10 @@ def build_forecast(
                     "confidence": _rounded(confidence[row, column], None),
                     "stars": _rounded(stars[row, column], 1),
                     "rain": _rounded(rain_f[row, column], 2),
+                    "cloud_low": _rounded(extras_f["cloud_low"][row, column], None),
+                    "cloud_mid": _rounded(extras_f["cloud_mid"][row, column], None),
+                    "cloud_high": _rounded(extras_f["cloud_high"][row, column], None),
+                    "cape": _rounded(extras_f["cape"][row, column], None),
                     "profile": profile,
                 }
 

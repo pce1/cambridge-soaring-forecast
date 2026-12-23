@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CrossSection, DayChart, Sounding } from './charts.jsx';
 import { bandColor, decode, diffLayer, distanceKm, fmt, LANDCOVER, LAYER_GROUPS, LAYERS, loadPixels, PRESET_TASKS } from './layers.js';
+import ThermalChart from './ThermalChart.jsx';
 import { extractThermalsBrowser, parseIgcBrowser } from './utils/igcBrowserParser.js';
+import { daySummary } from './xc.js';
 
 const L = window.L;
 const DATA = `${import.meta.env.BASE_URL}soaring_data`;
@@ -269,6 +271,8 @@ export default function SoaringViewer() {
   const now = place.near.timeline[day][hour];
   const series = meta.hours.map((h) => place.near.timeline[day][h]);
   const raspDay = rasp?.sites?.[place.near.code]?.[day];
+  // Theoretical cross-country distance per day at the chosen site
+  const xc = Object.fromEntries(meta.dates.map((d) => [d, daySummary(place.near.timeline[d], meta.hours, place.near.elev_ft)]));
   const raspVals = (k) => meta.hours.map((h) => raspDay?.[h]?.[k] ?? null);
   const at = (key) => (place.picked ? read(key, place.idx) : now[key]);
   const readout = hover == null || !cube ? null : hover;
@@ -286,7 +290,7 @@ export default function SoaringViewer() {
       <header>
         <div className="brand"><h1>Cambridge Soaring Forecast</h1><span>Experimental 150 m forecast. Not for flight-safety decisions</span></div>
         <div className="seg" role="group" aria-label="Day">
-          {meta.dates.map((d) => <button key={d} className={d === day ? 'on' : ''} onClick={() => setDay(d)}>{d === today ? 'Today' : longDay(d)}</button>)}
+          {meta.dates.map((d) => <button key={d} className={d === day ? 'on' : ''} onClick={() => setDay(d)} title={`Theoretical cross-country distance at ${place.near.label}`}>{d === today ? 'Today' : longDay(d)}<small>{xc[d].km} km</small></button>)}
         </div>
         <div className="hours">
           <button className="play" onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Play'}</button>
@@ -361,11 +365,13 @@ export default function SoaringViewer() {
                 })}
               </dl>
               {place.picked && <p className="note">RASP values and the charts below are for {place.near.label}, the nearest site.</p>}
+              <p className="daysum"><b>{xc[day].km} km</b> theoretical cross-country distance{xc[day].km > 0 && <>, soarable {xc[day].soarable[0].slice(0, 2)}:00 to {Number(xc[day].soarable.at(-1).slice(0, 2)) + 1}:00 UTC, best average climb {xc[day].bestClimbKt} kt, climbs usable to {(Math.round((Math.max(...xc[day].perHour.map((h) => h.topFtAgl)) + place.near.elev_ft) / 100) * 100).toLocaleString('en-GB')} ft</>}</p>
+              <ThermalChart hours={meta.hours} rows={series} elevFt={place.near.elev_ft} hour={hour} onHour={setHour} />
               <DayChart title="Thermal strength" unit="ft/min" bars floor={200} hours={meta.hours} hour={hour} onHour={setHour}
                 series={[{ name: 'Ours', color: OUR, values: series.map((s) => s.wstar) }, ...(raspDay ? [{ name: 'RASP', color: RASP, values: raspVals('wstar') }] : [])]} />
               <DayChart title="Cloudbase" unit="ft AMSL" floor={2000} hours={meta.hours} hour={hour} onHour={setHour}
                 series={[{ name: 'Ours', color: OUR, values: series.map((s) => s.cubase) }, ...(raspDay ? [{ name: 'RASP', color: RASP, values: raspVals('zsfclcl') }] : [])]} />
-              <p className="note">Thermals are worked out from the ground heating and the temperature profiles in the Met Office and German 2 km models. Zero means the ground is not warming the air. Not yet checked against flights.</p>
+              <p className="note">Thermals are worked out from the ground heating and the temperature profiles in the Met Office and German 2 km models. Zero means the ground is not warming the air. The distance is theory for a Standard-class glider on an out-and-return: an hour counts when lift reaches 3,000 ft above the ground and the average climb is at least 1.5 kt. Not yet checked against flights.</p>
             </>}
 
             {tab === 'sounding' && (now.profile

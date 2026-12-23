@@ -20,6 +20,8 @@ SURFACE_VARS = [
     "sensible_heat_flux",
     "latent_heat_flux",
     "cloud_cover_low",
+    "cloud_cover_mid",
+    "cloud_cover_high",
     "cloud_cover",
     "cape",
     "precipitation",

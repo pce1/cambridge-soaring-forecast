@@ -16,7 +16,7 @@ so that an interrupted run resumes without downloading again.
 ```
 API_URL = "https://api.open-meteo.com/v1/forecast"
 SURFACE_VARS = ["temperature_2m", "dew_point_2m", "surface_pressure", "shortwave_radiation",
-                "sensible_heat_flux", "latent_heat_flux", "cloud_cover_low", "cloud_cover",
+                "sensible_heat_flux", "latent_heat_flux", "cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "cloud_cover",
                 "cape", "precipitation", "wind_speed_10m", "wind_direction_10m"]
 LEVEL_VARS = ["temperature", "relative_humidity", "wind_speed", "wind_direction", "geopotential_height"]
 MODEL_LEVELS = {"ukmo_seamless": [1000, 975, 950, 925, 900, 850, 800, 750, 700, 650, 600],

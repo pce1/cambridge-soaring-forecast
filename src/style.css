@@ -18,6 +18,11 @@ header { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; pa
 .hours { display: flex; align-items: center; gap: 8px; }
 .seg { display: inline-flex; padding: 3px; border-radius: 8px; background: #ecece9; }
 .seg button { padding: 5px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.seg button small { display: block; font-size: 11px; line-height: 1.1; opacity: .75; }
+.daysum { margin: 4px 0 10px; font-size: 13px; color: var(--ink-2); }
+.daysum b { font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.climb-key { display: inline-flex; gap: 7px; flex-wrap: wrap; }
+.thermal-chart .key { flex-wrap: wrap; gap: 4px 14px; }
 .seg button:hover:not(:disabled) { background: #dededa; }
 .seg button.on { background: var(--accent); color: #fff; }
 .seg button:disabled { color: #999; cursor: not-allowed; }
