@@ -6,6 +6,7 @@ grow by a forecast's worth of images every day. Run from anywhere: python script
 import json
 import os
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
@@ -34,8 +35,15 @@ def main():
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
     (OUT / ".nojekyll").write_text("")
 
+    # Start from an empty history every time. The build step keeps an existing .git folder,
+    # and git's object files are read-only on Windows, so clear that flag while deleting.
+    def writable(func, path, _):
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    if (OUT / ".git").exists():
+        shutil.rmtree(OUT / ".git", onerror=writable)
     run(["git", "init", "-q", "-b", "gh-pages"], OUT)
-    run(["git", "add", "-A"], OUT)
+    run(["git", "-c", "core.autocrlf=false", "add", "-A"], OUT)
     run(["git", "-c", f"user.name={git_value('config', 'user.name')}", "-c", f"user.email={git_value('config', 'user.email')}",
          "commit", "-q", "-m", f"Forecast made {stamp}"], OUT)
     run(["git", "push", "-q", "-f", remote, "gh-pages"], OUT)
