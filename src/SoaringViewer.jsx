@@ -284,7 +284,7 @@ export default function SoaringViewer() {
   return (
     <div className="app">
       <header>
-        <div className="brand"><h1>Cambridge Soaring Forecast</h1><span>150 m grid, compared with RASP 2 km</span></div>
+        <div className="brand"><h1>Cambridge Soaring Forecast</h1><span>Experimental 150 m forecast. Not for flight-safety decisions</span></div>
         <div className="seg" role="group" aria-label="Day">
           {meta.dates.map((d) => <button key={d} className={d === day ? 'on' : ''} onClick={() => setDay(d)}>{d === today ? 'Today' : longDay(d)}</button>)}
         </div>
@@ -320,7 +320,7 @@ export default function SoaringViewer() {
             <label><input type="checkbox" checked={showSites} onChange={(e) => setShowSites(e.target.checked)} /> Sites</label>
             <label className="range">Colour strength<input type="range" min="0.3" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></label>
           </section>
-          <p className="note credits">Experimental and not checked against flights. Not for flight-safety decisions. Weather data: Met Office and DWD models via Open-Meteo. Land cover: ESA WorldCover. Terrain: Terrain Tiles on AWS.</p>
+          <p className="note credits">Not checked against flights. Weather data: Met Office and DWD models via Open-Meteo. Land cover: ESA WorldCover. Terrain: Terrain Tiles on AWS.</p>
         </nav>
 
         <div className="map">
