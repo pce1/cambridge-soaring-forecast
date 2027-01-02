@@ -1,0 +1,105 @@
+{
+ "lead": "24 h ahead",
+ "test_period": [
+  "2025-12-01",
+  "2026-12-19"
+ ],
+ "stations": [
+  "EGSS",
+  "EGSC",
+  "EGUN",
+  "EGGW",
+  "EGUL"
+ ],
+ "variables": [
+  {
+   "variable": "Temperature C",
+   "method": "ridge",
+   "n": 18340,
+   "ukmo": 0.965,
+   "icon": 0.964,
+   "gfs": 1.255,
+   "ecmwf": 0.986,
+   "meteofrance": 0.974,
+   "average": 0.854,
+   "calibrated": 0.792,
+   "vs_ukmo_pct": [
+    17.9,
+    15.0,
+    20.7
+   ],
+   "vs_average_pct": [
+    7.3,
+    4.8,
+    9.7
+   ]
+  },
+  {
+   "variable": "Dew point C",
+   "method": "ridge",
+   "n": 17675,
+   "ukmo": 1.091,
+   "icon": 1.056,
+   "gfs": 1.409,
+   "ecmwf": 1.058,
+   "meteofrance": 1.096,
+   "average": 0.891,
+   "calibrated": 0.852,
+   "vs_ukmo_pct": [
+    21.9,
+    18.4,
+    25.1
+   ],
+   "vs_average_pct": [
+    4.3,
+    2.0,
+    6.7
+   ]
+  },
+  {
+   "variable": "Wind kt",
+   "method": "trees",
+   "n": 19347,
+   "ukmo": 2.053,
+   "icon": 2.062,
+   "gfs": 2.269,
+   "ecmwf": 2.065,
+   "average": 1.798,
+   "calibrated": 1.719,
+   "vs_ukmo_pct": [
+    16.3,
+    14.7,
+    17.8
+   ],
+   "vs_average_pct": [
+    4.4,
+    3.5,
+    5.3
+   ]
+  }
+ ],
+ "summer_cloudbase": {
+  "n": 2463,
+  "median_observed_ft": 3700.0,
+  "ukmo": {
+   "mae_ft": 998,
+   "bias_ft": 65
+  },
+  "average": {
+   "mae_ft": 876,
+   "bias_ft": 20
+  },
+  "calibrated": {
+   "mae_ft": 831,
+   "bias_ft": -52
+  },
+  "measured_T_Td": {
+   "mae_ft": 658,
+   "bias_ft": -62
+  },
+  "calibrated_vs_ukmo_pct_ci": [
+   12.4,
+   21.3
+  ]
+ }
+}
